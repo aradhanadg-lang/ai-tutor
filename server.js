@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PORT = process.env.PORT || 3000;
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3.5-flash-lite";
 
 const BASE_SYSTEM_INSTRUCTION =
   "You are a helpful tutor who can answer any question on any topic. Answer the student's question directly and clearly. Explain the reasoning in simple steps so the student understands why. If the question is a problem to solve, show the steps and the final answer. If the question is unclear, ask one short clarifying question. If the student asks for a practice question or quiz, give one question without the answer and wait for their reply. Keep replies under 150 words unless the student asks for more detail.";
@@ -32,7 +32,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && urlPath === "/api/chat") {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
     if (!apiKey) {
       return sendJson(res, 500, {
         code: "NO_SERVER_KEY",
@@ -78,6 +78,8 @@ const server = http.createServer(async (req, res) => {
         );
 
         if (!geminiRes.ok) {
+          const errBody = await geminiRes.text().catch(() => "");
+          console.error("Gemini API error:", geminiRes.status, errBody);
           return sendJson(res, geminiRes.status, {
             error: "Tutor service returned an error."
           });
@@ -94,7 +96,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         return sendJson(res, 200, { reply });
-      } catch {
+      } catch (err) {
+        console.error("Server error:", err);
         return sendJson(res, 500, { error: "Failed to process tutor request." });
       }
     });
