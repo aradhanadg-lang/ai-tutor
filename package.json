@@ -1,0 +1,9 @@
+{
+  "name": "ai-tutor",
+  "version": "1.0.0",
+  "description": "AI Tutor web app powered by Gemini",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
