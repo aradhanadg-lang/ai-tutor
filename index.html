@@ -3,45 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI Tutor Studio</title>
+  <title>AI Tutor</title>
   <meta name="description" content="Student-focused AI tutoring workspace organized by study projects and sessions." />
-  <meta property="og:title" content="AI Tutor Studio" />
+  <meta property="og:title" content="AI Tutor" />
   <meta property="og:description" content="Student-focused AI tutoring workspace organized by study projects and sessions." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --sidebar-bg: #f1f5f9;
+      --bg-main: #ebf1fb;
+      --sidebar-bg: #f8fafd;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: #d6e2f3;
+      --border-strong: #bfd0ea;
       --text: #0f172a;
-      --text-secondary: #334155;
       --muted: #64748b;
-      --student-bg: #dbeafe;
-      --student-text: #0f172a;
-      --tutor-bg: #ecfdf5;
-      --tutor-border: #d1fae5;
-      --tutor-text: #0f172a;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --quiz-bg: #f1f5f9;
-      --quiz-hover: #e2e8f0;
+      --faded-tagline: rgba(71, 85, 105, 0.78);
+      --student-bg: #1d4ed8;
+      --student-text: #ffffff;
+      --tutor-bg: #ffffff;
+      --tutor-text: #1e293b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --active-item: #e3ecfc;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
       --error-bg: #fef2f2;
       --error-border: #fecaca;
       --error-text: #991b1b;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --sidebar-width: 300px;
     }
 
     * {
@@ -52,14 +41,10 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg);
+      background: var(--bg-main);
       color: var(--text);
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, textarea {
-      font-family: inherit;
     }
 
     button:focus-visible,
@@ -69,78 +54,105 @@
       outline-offset: 2px;
     }
 
-    .workspace {
+    .layout {
       display: flex;
       height: 100dvh;
       width: 100%;
       overflow: hidden;
-      background: var(--bg);
     }
 
-    /* Sidebar */
+    /* Sidebar (Projects & Sessions) */
     .sidebar {
-      width: var(--sidebar-width);
+      width: 296px;
       flex-shrink: 0;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       height: 100%;
-      z-index: 30;
+      z-index: 40;
     }
 
-    .sidebar-brand {
+    .sidebar-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 16px 16px 12px;
+      gap: 8px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-title {
-      font-size: 1.05rem;
+    .sidebar-title {
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
       color: var(--text);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .new-chat-btn {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
       white-space: nowrap;
     }
 
-    .sidebar-close-btn {
+    .new-chat-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .new-chat-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .close-sidebar-btn {
       display: none;
-      align-items: center;
-      justify-content: center;
-      min-width: 40px;
-      min-height: 40px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
       background: var(--surface);
-      color: var(--text-secondary);
-      cursor: pointer;
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       font-size: 1.15rem;
+      cursor: pointer;
     }
 
     .sidebar-search {
-      padding: 12px 16px 8px;
+      padding: 10px 12px 4px;
     }
 
     .sidebar-search input {
       width: 100%;
-      padding: 8px 12px;
-      font-size: 0.875rem;
+      padding: 8px 10px;
+      font-size: 0.85rem;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
+      outline: none;
+    }
+
+    .sidebar-search input:focus {
+      border-color: var(--primary);
     }
 
     .sidebar-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 8px 12px 16px;
+      padding: 10px 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     .sidebar-section {
@@ -149,90 +161,94 @@
       gap: 6px;
     }
 
-    .section-header {
+    .section-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 4px 4px;
+      padding: 0 6px;
     }
 
-    .section-title {
+    .section-label {
       margin: 0;
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .section-add-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      min-height: 32px;
-      font-size: 0.8125rem;
-      font-weight: 600;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      min-height: 28px;
+      border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 150ms ease, border-color 150ms ease;
+      flex-shrink: 0;
     }
 
-    .section-add-btn:hover {
-      background: var(--primary-soft);
-      border-color: #bfdbfe;
+    .section-add-btn:hover:not(:disabled) {
+      border-color: #93b4eb;
+      background: #f0f5fe;
       color: var(--primary);
     }
 
-    .item-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .section-add-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .history-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .sidebar-row {
+    .history-empty {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .history-item {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      padding: 3px 4px;
       border-radius: 10px;
-      border: 1px solid transparent;
-      padding: 2px 4px 2px 2px;
-      transition: background-color 150ms ease, border-color 150ms ease;
+      transition: background 0.15s ease;
     }
 
-    .sidebar-row:hover {
-      background: rgba(255, 255, 255, 0.7);
+    .history-item:hover {
+      background: rgba(148, 163, 184, 0.14);
     }
 
-    .sidebar-row.active {
-      background: var(--surface);
-      border-color: var(--border);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    .history-item.active {
+      background: var(--active-item);
     }
 
-    .item-main {
+    .history-select {
       flex: 1;
       min-width: 0;
       border: none;
       background: transparent;
       text-align: left;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 6px 8px;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      color: inherit;
+      font-family: inherit;
     }
 
-    .item-name {
-      font-size: 0.9rem;
+    .history-item-title {
+      font-size: 0.87rem;
       font-weight: 600;
       color: var(--text);
       white-space: nowrap;
@@ -240,12 +256,13 @@
       text-overflow: ellipsis;
     }
 
-    .sidebar-row.active .item-name {
+    .history-item.active .history-item-title {
       color: var(--primary);
     }
 
-    .item-meta {
-      font-size: 0.775rem;
+    .history-item-meta {
+      margin-top: 2px;
+      font-size: 0.74rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -258,184 +275,160 @@
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
-      opacity: 0.75;
     }
 
-    .sidebar-row:hover .item-actions,
-    .sidebar-row:focus-within .item-actions,
-    .sidebar-row.active .item-actions {
-      opacity: 1;
-    }
-
-    .icon-btn {
+    .history-action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
       border: none;
-      border-radius: 6px;
       background: transparent;
       color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 0.95rem;
       cursor: pointer;
+      flex-shrink: 0;
       padding: 0;
-      transition: background-color 150ms ease, color 150ms ease;
     }
 
-    .icon-btn:hover {
-      background: var(--sidebar-bg);
+    .history-action-btn:hover {
+      background: rgba(148, 163, 184, 0.2);
       color: var(--text);
     }
 
-    .icon-btn.danger:hover {
-      background: var(--error-bg);
-      color: var(--danger);
+    .history-action-btn.delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
     }
 
-    .empty-list-note {
-      margin: 4px 6px;
-      font-size: 0.8125rem;
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .sidebar-footer.visible {
+      display: block;
+    }
+
+    .clear-history-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
       color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
-    /* Main Study Area */
-    .main-pane {
+    .clear-history-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Workspace */
+    .app {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      height: 100%;
-      background: var(--surface);
+      height: 100dvh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 18%, rgba(255, 255, 255, 0.86) 0%, rgba(235, 241, 251, 0) 70%),
+        radial-gradient(circle at 85% 88%, rgba(191, 219, 254, 0.48) 0%, rgba(235, 241, 251, 0) 55%),
+        radial-gradient(circle at 15% 75%, rgba(207, 226, 255, 0.38) 0%, rgba(235, 241, 251, 0) 50%);
     }
 
-    .main-header {
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-
-    .main-header-inner {
+    header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
     .menu-btn {
       display: none;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.15rem;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .session-heading-wrap {
+    .header-title-wrap {
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
     }
 
-    .session-heading-wrap h1 {
+    header h1 {
       margin: 0;
-      font-size: 1.125rem;
+      font-size: 1.14rem;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .session-breadcrumb {
-      font-size: 0.8125rem;
+    .header-context {
+      font-size: 0.78rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-variant-numeric: tabular-nums;
     }
 
-    .header-actions {
+    .topic-controls {
       display: flex;
-      align-items: center;
       gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .secondary-btn {
-      padding: 8px 14px;
-      min-height: 40px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 0.875rem;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 150ms ease, border-color 150ms ease;
-    }
-
-    .secondary-btn:hover:not(:disabled) {
-      background: var(--bg);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .secondary-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* Topic bar */
-    .topic-bar {
-      display: flex;
-      gap: 10px;
       align-items: center;
-      padding: 10px 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
-      flex-shrink: 0;
-    }
-
-    .topic-bar-inner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .topic-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
+      flex: 1;
+      max-width: 440px;
+      justify-content: flex-end;
+      min-width: 0;
     }
 
     #topicInput {
       flex: 1;
       min-width: 0;
-      padding: 9px 12px;
-      font-size: 16px;
+      padding: 8px 12px;
+      font-size: 15px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--surface);
@@ -445,26 +438,27 @@
 
     #topicInput:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
     #quizBtn {
-      padding: 9px 16px;
-      min-height: 40px;
-      font-size: 0.875rem;
+      padding: 8px 14px;
+      min-height: 38px;
+      font-size: 0.88rem;
       font-weight: 600;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--quiz-bg);
+      background: var(--surface);
       color: var(--text);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background-color 150ms ease;
     }
 
     #quizBtn:hover:not(:disabled) {
-      background: var(--quiz-hover);
+      border-color: #93b4eb;
+      background: #f0f5fe;
+      color: var(--primary);
     }
 
     #quizBtn:disabled {
@@ -472,17 +466,106 @@
       cursor: not-allowed;
     }
 
-    /* Chat window */
+    /* Chat & Infinity Start Stage */
     #chatWindow {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 24px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
       scroll-behavior: smooth;
     }
 
-    .chat-stream {
+    .infinity-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .infinity-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .infinity-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .infinity-tagline {
+      margin: 10px 0 0;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--faded-tagline);
+      max-width: 430px;
+    }
+
+    .infinity-project-note {
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .starter-list {
+      margin-top: 24px;
       width: 100%;
-      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .starter-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .starter-btn:hover:not(:disabled) {
+      border-color: #93b4eb;
+      background: #ffffff;
+    }
+
+    .starter-btn-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .starter-btn-topic {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .messages-container {
+      width: 100%;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -492,7 +575,7 @@
     .message-row {
       display: flex;
       flex-direction: column;
-      max-width: 82%;
+      max-width: 84%;
     }
 
     .message-row.student {
@@ -506,10 +589,10 @@
     }
 
     .bubble {
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-radius: 16px;
-      line-height: 1.58;
-      font-size: 0.96rem;
+      line-height: 1.55;
+      font-size: 0.95rem;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -522,9 +605,10 @@
 
     .tutor .bubble {
       background: var(--tutor-bg);
-      border: 1px solid var(--tutor-border);
       color: var(--tutor-text);
+      border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     .bubble p {
@@ -545,26 +629,27 @@
     }
 
     .bubble pre {
-      background: rgba(15, 23, 42, 0.06);
+      background: #0f172a;
+      color: #f1f5f9;
       padding: 10px 12px;
       border-radius: 8px;
       overflow-x: auto;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       margin: 6px 0;
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .bubble code {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: rgba(15, 23, 42, 0.07);
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.88em;
+      font-size: 0.9em;
     }
 
     .bubble pre code {
       background: transparent;
       padding: 0;
+      color: inherit;
     }
 
     .typing {
@@ -573,15 +658,15 @@
     }
 
     .error-banner {
-      margin: 0 auto 10px;
-      width: calc(100% - 48px);
-      max-width: 860px;
-      padding: 10px 14px;
+      margin: 0 auto 8px;
+      width: calc(100% - 32px);
+      max-width: 760px;
+      padding: 10px 12px;
       background: var(--error-bg);
       border: 1px solid var(--error-border);
       color: var(--error-text);
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -596,64 +681,62 @@
       background: transparent;
       border: none;
       color: var(--error-text);
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       cursor: pointer;
-      padding: 4px 8px;
-      min-width: 36px;
-      min-height: 36px;
+      padding: 2px 6px;
     }
 
     /* Input bar */
-    .input-bar-wrap {
-      padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+    .composer-wrap {
+      padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
       flex-shrink: 0;
     }
 
     .input-bar {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
       width: 100%;
-      max-width: 860px;
+      max-width: 760px;
       margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .input-bar:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
     #messageInput {
       flex: 1;
       min-width: 0;
       resize: none;
-      padding: 11px 14px;
+      padding: 8px 10px;
       font-size: 16px;
-      line-height: 1.45;
-      max-height: 128px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--bg);
+      font-family: inherit;
+      line-height: 1.4;
+      max-height: 120px;
+      border: none;
+      background: transparent;
       color: var(--text);
       outline: none;
     }
 
-    #messageInput:focus {
-      border-color: var(--primary);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
     #sendBtn {
-      padding: 10px 20px;
-      min-height: 44px;
-      font-size: 0.95rem;
+      padding: 10px 18px;
+      min-height: 42px;
+      font-size: 0.92rem;
       font-weight: 600;
       border: none;
-      border-radius: var(--radius-md);
+      border-radius: 11px;
       background: var(--primary);
       color: #ffffff;
       cursor: pointer;
       flex-shrink: 0;
-      white-space: nowrap;
-      transition: background-color 150ms ease;
     }
 
     #sendBtn:hover:not(:disabled) {
@@ -661,28 +744,15 @@
     }
 
     #sendBtn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
-    }
-
-    /* Drawer backdrop on mobile */
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.4);
-      z-index: 25;
-    }
-
-    .drawer-backdrop.open {
-      display: block;
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.42);
       display: none;
       align-items: center;
       justify-content: center;
@@ -696,7 +766,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--surface);
       border-radius: 14px;
       padding: 20px;
@@ -705,15 +775,15 @@
 
     .modal-card h2 {
       margin: 0 0 8px;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
     }
 
     .modal-card p {
       margin: 0 0 14px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .field-group {
@@ -726,13 +796,13 @@
     .field-group label {
       font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text);
     }
 
     .modal-card input {
       width: 100%;
       padding: 10px 12px;
-      font-size: 16px;
+      font-size: 15px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--surface);
@@ -743,14 +813,13 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 6px;
     }
 
     .modal-actions button {
-      padding: 9px 16px;
-      min-height: 40px;
+      padding: 9px 15px;
+      min-height: 38px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid var(--border);
@@ -784,173 +853,129 @@
         top: 0;
         left: 0;
         bottom: 0;
-        width: min(86vw, 320px);
         transform: translateX(-100%);
-        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.14);
+        transition: transform 0.2s ease;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
       }
 
       .sidebar.open {
         transform: translateX(0);
       }
 
-      .sidebar-close-btn,
-      .menu-btn {
+      .menu-btn,
+      .close-sidebar-btn {
         display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
 
-      .main-header {
-        padding: 10px 14px;
+      .topic-controls {
+        max-width: none;
       }
+    }
 
-      .topic-bar {
-        padding: 8px 14px;
+    @media (max-width: 640px) {
+      .header-left {
+        flex: 1 1 100%;
       }
+      .topic-controls {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+      }
+    }
 
+    @media (max-width: 520px) {
+      header {
+        padding: 10px 12px;
+      }
       #chatWindow {
-        padding: 14px;
+        padding: 14px 12px;
       }
-
-      .input-bar-wrap {
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      .composer-wrap {
+        padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
       }
-
-      .error-banner {
-        width: calc(100% - 28px);
-      }
-
       .message-row {
         max-width: 90%;
-      }
-
-      .secondary-btn {
-        min-height: 44px;
-        padding: 8px 12px;
-      }
-
-      #quizBtn {
-        min-height: 44px;
-      }
-
-      .icon-btn {
-        width: 36px;
-        height: 36px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      #headerNewSessionBtn {
-        display: none;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
-        scroll-behavior: auto !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="workspace">
-    <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <div class="layout">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <aside id="studySidebar" class="sidebar" aria-label="Study organizer">
-      <div class="sidebar-brand">
-        <span class="brand-title">AI Tutor Studio</span>
-        <button
-          type="button"
-          id="closeSidebarBtn"
-          class="sidebar-close-btn"
-          aria-label="Close study organizer"
-        >&times;</button>
+    <aside id="sidebar" class="sidebar" aria-label="Study organizer">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Study workspace</span>
+        <div class="sidebar-actions">
+          <button type="button" id="clearBtn" class="new-chat-btn">+ New session</button>
+          <button type="button" id="closeSidebarBtn" class="close-sidebar-btn" aria-label="Close study organizer">&times;</button>
+        </div>
       </div>
 
       <div class="sidebar-search">
         <input
           id="searchInput"
           type="search"
-          placeholder="Filter projects or sessions..."
-          aria-label="Filter projects or sessions"
+          placeholder="Search projects or sessions..."
+          aria-label="Search projects or sessions"
           autocomplete="off"
         />
       </div>
 
       <div class="sidebar-scroll">
         <section class="sidebar-section" aria-labelledby="projectsHeading">
-          <div class="section-header">
-            <h2 id="projectsHeading" class="section-title">Projects</h2>
-            <button type="button" id="newProjectBtn" class="section-add-btn" aria-label="New project">+ New</button>
+          <div class="section-bar">
+            <h2 id="projectsHeading" class="section-label">Projects</h2>
+            <button type="button" id="newProjectBtn" class="section-add-btn" aria-label="New project">+ Project</button>
           </div>
-          <ul id="projectsList" class="item-list"></ul>
+          <div id="projectsList" class="history-list"></div>
         </section>
 
         <section class="sidebar-section" aria-labelledby="sessionsHeading">
-          <div class="section-header">
-            <h2 id="sessionsHeading" class="section-title">Sessions</h2>
-            <button type="button" id="newSessionBtn" class="section-add-btn" aria-label="New session">+ New</button>
+          <div class="section-bar">
+            <h2 id="sessionsHeading" class="section-label">Sessions</h2>
           </div>
-          <ul id="sessionsList" class="item-list"></ul>
+          <div id="historyList" class="history-list"></div>
         </section>
+      </div>
+
+      <div id="sidebarFooter" class="sidebar-footer">
+        <button type="button" id="clearAllBtn" class="clear-history-btn">Clear project sessions</button>
       </div>
     </aside>
 
-    <div class="main-pane">
-      <header class="main-header">
-        <div class="main-header-inner">
-          <div class="header-left">
-            <button
-              type="button"
-              id="openSidebarBtn"
-              class="menu-btn"
-              aria-label="Open projects and sessions"
-              aria-expanded="false"
-              aria-controls="studySidebar"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-            </button>
-
-            <div class="session-heading-wrap">
-              <h1 id="activeSessionHeading">Getting Started</h1>
-              <div id="activeBreadcrumb" class="session-breadcrumb">General Study · All Subjects</div>
-            </div>
-          </div>
-
-          <div class="header-actions">
-            <button type="button" id="headerNewSessionBtn" class="secondary-btn">New session</button>
-            <button type="button" id="clearBtn" class="secondary-btn">Clear chat</button>
+    <div class="app">
+      <header>
+        <div class="header-left">
+          <button type="button" id="openSidebarBtn" class="menu-btn" aria-label="Open study organizer">&#9776;</button>
+          <div class="header-title-wrap">
+            <h1>AI Tutor</h1>
+            <div id="headerContext" class="header-context">General Study</div>
           </div>
         </div>
-      </header>
 
-      <div class="topic-bar">
-        <div class="topic-bar-inner">
-          <label for="topicInput" class="topic-label">Topic</label>
+        <div class="topic-controls">
           <input
             id="topicInput"
             type="text"
-            placeholder="Optional (e.g. Fractions, Python, World War II)"
+            placeholder="Optional topic (e.g. Fractions, Python)"
+            aria-label="Topic"
             autocomplete="off"
           />
           <button type="button" id="quizBtn">Quiz me</button>
         </div>
-      </div>
+      </header>
 
-      <main id="chatWindow" aria-live="polite">
-        <div id="chatStream" class="chat-stream"></div>
-      </main>
+      <main id="chatWindow" aria-live="polite"></main>
 
       <div id="errorBanner" class="error-banner" role="alert">
         <span id="errorText"></span>
         <button type="button" id="errorClose" class="error-close" aria-label="Dismiss error">&times;</button>
       </div>
 
-      <div class="input-bar-wrap">
+      <div class="composer-wrap">
         <form id="chatForm" class="input-bar">
           <textarea
             id="messageInput"
@@ -968,15 +993,15 @@
   <div id="projectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
     <div class="modal-card">
       <h2 id="projectModalTitle">New Study Project</h2>
-      <p>Group related study sessions under a course, exam, or subject.</p>
+      <p>Group related study sessions under a subject, course, or exam.</p>
       <form id="projectForm">
         <div class="field-group">
           <label for="projectNameInput">Project name</label>
-          <input id="projectNameInput" type="text" placeholder="e.g. Organic Chemistry" autocomplete="off" required />
+          <input id="projectNameInput" type="text" placeholder="e.g. Physics 101" autocomplete="off" required />
         </div>
         <div class="field-group">
           <label for="projectSubjectInput">Subject or goal (optional)</label>
-          <input id="projectSubjectInput" type="text" placeholder="e.g. Midterm Prep" autocomplete="off" />
+          <input id="projectSubjectInput" type="text" placeholder="e.g. Final Exam Prep" autocomplete="off" />
         </div>
         <div class="modal-actions">
           <button type="button" id="cancelProjectBtn">Cancel</button>
@@ -986,23 +1011,23 @@
     </div>
   </div>
 
-  <!-- Create / Rename Session Modal -->
+  <!-- Rename Session Modal -->
   <div id="sessionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
     <div class="modal-card">
-      <h2 id="sessionModalTitle">New Study Session</h2>
-      <p>Organize each lesson, homework problem set, or revision thread separately.</p>
+      <h2 id="sessionModalTitle">Rename Session</h2>
+      <p>Update the session title or topic focus to keep your notes organized.</p>
       <form id="sessionForm">
         <div class="field-group">
           <label for="sessionTitleInput">Session title</label>
           <input id="sessionTitleInput" type="text" placeholder="e.g. Chapter 4 Practice" autocomplete="off" required />
         </div>
         <div class="field-group">
-          <label for="sessionTopicInput">Topic focus (optional)</label>
-          <input id="sessionTopicInput" type="text" placeholder="e.g. Alkanes & Isomers" autocomplete="off" />
+          <label for="sessionTopicInput">Topic (optional)</label>
+          <input id="sessionTopicInput" type="text" placeholder="e.g. Kinematics" autocomplete="off" />
         </div>
         <div class="modal-actions">
           <button type="button" id="cancelSessionBtn">Cancel</button>
-          <button type="submit" id="saveSessionBtn" class="primary">Create session</button>
+          <button type="submit" class="primary">Save changes</button>
         </div>
       </form>
     </div>
@@ -1012,7 +1037,7 @@
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="modal-card">
       <h2 id="confirmModalTitle">Delete item</h2>
-      <p id="confirmModalDesc">Are you sure you want to delete this?</p>
+      <p id="confirmModalDesc">Are you sure?</p>
       <div class="modal-actions">
         <button type="button" id="cancelConfirmBtn">Cancel</button>
         <button type="button" id="confirmDeleteBtn" class="danger">Delete</button>
@@ -1020,52 +1045,25 @@
     </div>
   </div>
 
-  <!-- Only used if running index.html without a backend proxy -->
-  <div id="keyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
-    <div class="modal-card">
-      <h2 id="keyModalTitle">Connect Gemini API</h2>
-      <p>No backend proxy was detected. Enter your Gemini API key to chat directly from this browser. It stays hidden and is only kept in memory for this tab.</p>
-      <form id="keyForm">
-        <input
-          id="apiKeyInput"
-          type="password"
-          placeholder="Enter API key (kept hidden)"
-          autocomplete="off"
-          required
-        />
-        <div class="modal-actions">
-          <button type="button" id="cancelKeyBtn">Cancel</button>
-          <button type="submit" class="primary">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const SYSTEM_INSTRUCTION =
-      "You are a helpful tutor who can answer any question on any topic. Answer the student's question directly and clearly. Explain the reasoning in simple steps so the student understands why. If the question is a problem to solve, show the steps and the final answer. If the question is unclear, ask one short clarifying question. If the student asks for a practice question or quiz, give one question without the answer and wait for their reply. Keep replies under 150 words unless the student asks for more detail.";
+    const LEGACY_STORAGE_KEY = "ai_tutor_chat_history_v1";
+    const STORAGE_KEY = "ai_tutor_study_workspace_v2";
 
-    const MODEL_NAME = "gemini-2.5-flash";
-    const STORAGE_KEY = "ai_tutor_study_workspace_v1";
-
-    // DOM Elements
-    const studySidebar = document.getElementById("studySidebar");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
     const openSidebarBtn = document.getElementById("openSidebarBtn");
     const closeSidebarBtn = document.getElementById("closeSidebarBtn");
     const searchInput = document.getElementById("searchInput");
 
     const projectsList = document.getElementById("projectsList");
-    const sessionsList = document.getElementById("sessionsList");
     const newProjectBtn = document.getElementById("newProjectBtn");
-    const newSessionBtn = document.getElementById("newSessionBtn");
-    const headerNewSessionBtn = document.getElementById("headerNewSessionBtn");
+    const sessionsHeading = document.getElementById("sessionsHeading");
+    const historyList = document.getElementById("historyList");
+    const sidebarFooter = document.getElementById("sidebarFooter");
+    const clearAllBtn = document.getElementById("clearAllBtn");
 
-    const activeSessionHeading = document.getElementById("activeSessionHeading");
-    const activeBreadcrumb = document.getElementById("activeBreadcrumb");
-
+    const headerContext = document.getElementById("headerContext");
     const chatWindow = document.getElementById("chatWindow");
-    const chatStream = document.getElementById("chatStream");
     const topicInput = document.getElementById("topicInput");
     const messageInput = document.getElementById("messageInput");
     const chatForm = document.getElementById("chatForm");
@@ -1076,7 +1074,6 @@
     const errorText = document.getElementById("errorText");
     const errorClose = document.getElementById("errorClose");
 
-    // Modals
     const projectModal = document.getElementById("projectModal");
     const projectModalTitle = document.getElementById("projectModalTitle");
     const projectForm = document.getElementById("projectForm");
@@ -1086,11 +1083,9 @@
     const cancelProjectBtn = document.getElementById("cancelProjectBtn");
 
     const sessionModal = document.getElementById("sessionModal");
-    const sessionModalTitle = document.getElementById("sessionModalTitle");
     const sessionForm = document.getElementById("sessionForm");
     const sessionTitleInput = document.getElementById("sessionTitleInput");
     const sessionTopicInput = document.getElementById("sessionTopicInput");
-    const saveSessionBtn = document.getElementById("saveSessionBtn");
     const cancelSessionBtn = document.getElementById("cancelSessionBtn");
 
     const confirmModal = document.getElementById("confirmModal");
@@ -1099,56 +1094,29 @@
     const cancelConfirmBtn = document.getElementById("cancelConfirmBtn");
     const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
 
-    const keyModal = document.getElementById("keyModal");
-    const keyForm = document.getElementById("keyForm");
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const cancelKeyBtn = document.getElementById("cancelKeyBtn");
-
-    // State
-    let workspace = null;
+    let workspace = loadWorkspace();
     let searchQuery = "";
     let isLoading = false;
-    let sessionApiKey = "";
-    let pendingKeyResolve = null;
     let editingProjectId = null;
     let editingSessionId = null;
     let pendingConfirmAction = null;
-    let idSeq = 0;
 
-    function makeId(prefix) {
-      idSeq += 1;
-      return `${prefix}_${Date.now()}_${idSeq}`;
-    }
-
-    function createSessionObj(title = "New Session", topic = "") {
+    function makeProject(name, subject = "", sessions = []) {
       const now = Date.now();
       return {
-        id: makeId("sess"),
-        title: title.trim() || "New Session",
-        topic: topic.trim(),
-        messages: [],
-        createdAt: now,
+        id: "proj_" + now.toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+        name: name.trim() || "General Study",
+        subject: subject.trim(),
+        sessions,
         updatedAt: now
       };
     }
 
-    function createProjectObj(name, subject = "", initialSessionTitle = "Session 1") {
-      const now = Date.now();
-      return {
-        id: makeId("proj"),
-        name: name.trim() || "Untitled Project",
-        subject: subject.trim(),
-        createdAt: now,
-        updatedAt: now,
-        sessions: [createSessionObj(initialSessionTitle, "")]
-      };
-    }
-
-    function createDefaultWorkspace() {
-      const defaultProject = createProjectObj("General Study", "All Subjects", "Getting Started");
+    function createDefaultWorkspace(migratedSessions = []) {
+      const defaultProject = makeProject("General Study", "All Subjects", migratedSessions);
       return {
         activeProjectId: defaultProject.id,
-        activeSessionId: defaultProject.sessions[0].id,
+        activeSessionId: migratedSessions.length > 0 ? migratedSessions[0].id : null,
         projects: [defaultProject]
       };
     }
@@ -1156,39 +1124,55 @@
     function loadWorkspace() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultWorkspace();
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.projects) || parsed.projects.length === 0) {
-          return createDefaultWorkspace();
-        }
-        for (const p of parsed.projects) {
-          if (!Array.isArray(p.sessions) || p.sessions.length === 0) {
-            p.sessions = [createSessionObj("Session 1", "")];
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            parsed.projects.forEach((p) => {
+              if (!Array.isArray(p.sessions)) p.sessions = [];
+              if (typeof p.subject !== "string") p.subject = "";
+            });
+            const activeProj =
+              parsed.projects.find((p) => p.id === parsed.activeProjectId) || parsed.projects[0];
+            const activeSess =
+              activeProj.sessions.find((s) => s.id === parsed.activeSessionId) || null;
+            return {
+              activeProjectId: activeProj.id,
+              activeSessionId: activeSess ? activeSess.id : null,
+              projects: parsed.projects
+            };
           }
-          for (const s of p.sessions) {
-            if (!Array.isArray(s.messages)) s.messages = [];
-            if (typeof s.topic !== "string") s.topic = "";
+        }
+
+        // Migrate legacy v1 flat chat history cleanly into General Study
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacySessions = JSON.parse(legacyRaw);
+          if (Array.isArray(legacySessions) && legacySessions.length > 0) {
+            return createDefaultWorkspace(legacySessions);
           }
         }
-        const activeProj =
-          parsed.projects.find((p) => p.id === parsed.activeProjectId) || parsed.projects[0];
-        const activeSess =
-          activeProj.sessions.find((s) => s.id === parsed.activeSessionId) || activeProj.sessions[0];
-        return {
-          activeProjectId: activeProj.id,
-          activeSessionId: activeSess.id,
-          projects: parsed.projects
-        };
       } catch {
-        return createDefaultWorkspace();
+        // Ignore parse errors
       }
+      return createDefaultWorkspace([]);
     }
 
     function saveWorkspace() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+        const trimmedProjects = workspace.projects.map((p) => ({
+          ...p,
+          sessions: (p.sessions || []).slice(0, 50)
+        }));
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            activeProjectId: workspace.activeProjectId,
+            activeSessionId: workspace.activeSessionId,
+            projects: trimmedProjects
+          })
+        );
       } catch {
-        // Ignore storage quota errors cleanly
+        // Ignore storage quota errors
       }
     }
 
@@ -1198,18 +1182,311 @@
 
     function getActiveSession() {
       const project = getActiveProject();
-      return project.sessions.find((s) => s.id === workspace.activeSessionId) || project.sessions[0];
+      if (!workspace.activeSessionId) return null;
+      return project.sessions.find((s) => s.id === workspace.activeSessionId) || null;
     }
 
-    function formatRelativeTime(timestamp) {
-      const diffMs = Math.max(0, Date.now() - (timestamp || Date.now()));
-      const mins = Math.floor(diffMs / 60000);
+    function deriveTitle(text, topic) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (clean) return clean.length <= 46 ? clean : clean.slice(0, 43).trimEnd() + "...";
+      if (topic) return topic;
+      return "New session";
+    }
+
+    function formatRelativeTime(ts) {
+      const mins = Math.floor(Math.max(0, Date.now() - ts) / 60000);
       if (mins < 1) return "Just now";
       if (mins < 60) return `${mins}m ago`;
       const hrs = Math.floor(mins / 60);
       if (hrs < 24) return `${hrs}h ago`;
       const days = Math.floor(hrs / 24);
+      if (days === 1) return "Yesterday";
       return `${days}d ago`;
+    }
+
+    function openSidebarMobile() {
+      sidebar.classList.add("open");
+      sidebarBackdrop.classList.add("open");
+    }
+
+    function closeSidebarMobile() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("open");
+    }
+
+    function makeEditSvg() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
+    }
+
+    function updateHeaderContext() {
+      const project = getActiveProject();
+      const session = getActiveSession();
+      const projLabel = project.subject ? `${project.name} (${project.subject})` : project.name;
+      headerContext.textContent = session ? `${projLabel} · ${session.title}` : projLabel;
+    }
+
+    function renderSidebar() {
+      const query = searchQuery.trim().toLowerCase();
+      const activeProject = getActiveProject();
+      const activeSession = getActiveSession();
+
+      // Render Projects
+      projectsList.innerHTML = "";
+      const filteredProjects = workspace.projects.filter((project) => {
+        if (!query) return true;
+        const projHit =
+          project.name.toLowerCase().includes(query) ||
+          (project.subject || "").toLowerCase().includes(query);
+        const sessHit = project.sessions.some(
+          (s) =>
+            s.title.toLowerCase().includes(query) ||
+            (s.topic || "").toLowerCase().includes(query)
+        );
+        return projHit || sessHit;
+      });
+
+      if (filteredProjects.length === 0) {
+        const emptyProj = document.createElement("div");
+        emptyProj.className = "history-empty";
+        emptyProj.textContent = "No matching projects.";
+        projectsList.appendChild(emptyProj);
+      } else {
+        filteredProjects.forEach((project) => {
+          const item = document.createElement("div");
+          const isActive = project.id === activeProject.id;
+          item.className = "history-item" + (isActive ? " active" : "");
+
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.className = "history-select";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "history-item-title";
+          titleEl.textContent = project.name;
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "history-item-meta";
+          const sessCount = project.sessions.length;
+          const countText = `${sessCount} ${sessCount === 1 ? "session" : "sessions"}`;
+          metaEl.textContent = project.subject ? `${project.subject} · ${countText}` : countText;
+
+          selectBtn.appendChild(titleEl);
+          selectBtn.appendChild(metaEl);
+
+          selectBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            workspace.activeProjectId = project.id;
+            const latest = project.sessions[0] || null;
+            workspace.activeSessionId = latest ? latest.id : null;
+            topicInput.value = latest ? latest.topic || "" : "";
+            hideError();
+            saveWorkspace();
+            renderSidebar();
+            renderChatView();
+            closeSidebarMobile();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "history-action-btn";
+          renameBtn.setAttribute("aria-label", `Rename project ${project.name}`);
+          renameBtn.innerHTML = makeEditSvg();
+          renameBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            openProjectModal(project);
+          });
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "history-action-btn delete";
+          deleteBtn.setAttribute("aria-label", `Delete project ${project.name}`);
+          deleteBtn.innerHTML = "&times;";
+          deleteBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            requestDeleteProject(project);
+          });
+
+          actions.appendChild(renameBtn);
+          actions.appendChild(deleteBtn);
+
+          item.appendChild(selectBtn);
+          item.appendChild(actions);
+          projectsList.appendChild(item);
+        });
+      }
+
+      // Render Sessions for active project
+      sessionsHeading.textContent = `Sessions · ${activeProject.name}`;
+      historyList.innerHTML = "";
+
+      const projectSessions = activeProject.sessions.filter((session) => {
+        if (!query) return true;
+        return (
+          session.title.toLowerCase().includes(query) ||
+          (session.topic || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (activeProject.sessions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "No sessions in this project yet. Ask any question to start one.";
+        historyList.appendChild(empty);
+        sidebarFooter.classList.remove("visible");
+      } else if (projectSessions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "No matching sessions in this project.";
+        historyList.appendChild(empty);
+        sidebarFooter.classList.add("visible");
+      } else {
+        sidebarFooter.classList.add("visible");
+
+        projectSessions.forEach((session) => {
+          const item = document.createElement("div");
+          item.className = "history-item" + (activeSession && session.id === activeSession.id ? " active" : "");
+
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.className = "history-select";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "history-item-title";
+          titleEl.textContent = session.title;
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "history-item-meta";
+          const count = session.messages.length;
+          const metaParts = [];
+          if (session.topic) metaParts.push(session.topic);
+          metaParts.push(`${count} ${count === 1 ? "msg" : "msgs"}`);
+          metaParts.push(formatRelativeTime(session.updatedAt));
+          metaEl.textContent = metaParts.join(" · ");
+
+          selectBtn.appendChild(titleEl);
+          selectBtn.appendChild(metaEl);
+
+          selectBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            workspace.activeSessionId = session.id;
+            topicInput.value = session.topic || "";
+            hideError();
+            saveWorkspace();
+            renderSidebar();
+            renderChatView();
+            closeSidebarMobile();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "history-action-btn";
+          renameBtn.setAttribute("aria-label", `Rename session ${session.title}`);
+          renameBtn.innerHTML = makeEditSvg();
+          renameBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            openSessionModal(session);
+          });
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "history-action-btn delete";
+          deleteBtn.setAttribute("aria-label", `Delete session ${session.title}`);
+          deleteBtn.innerHTML = "&times;";
+          deleteBtn.addEventListener("click", () => {
+            if (isLoading) return;
+            activeProject.sessions = activeProject.sessions.filter((s) => s.id !== session.id);
+            if (workspace.activeSessionId === session.id) {
+              workspace.activeSessionId = null;
+              topicInput.value = "";
+            }
+            saveWorkspace();
+            renderSidebar();
+            renderChatView();
+          });
+
+          actions.appendChild(renameBtn);
+          actions.appendChild(deleteBtn);
+
+          item.appendChild(selectBtn);
+          item.appendChild(actions);
+          historyList.appendChild(item);
+        });
+      }
+
+      updateHeaderContext();
+    }
+
+    function showInfinityStage() {
+      const project = getActiveProject();
+      chatWindow.innerHTML = `
+        <div class="infinity-stage">
+          <div class="infinity-badge" aria-hidden="true">
+            <svg width="96" height="44" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="infinityGrad" x1="8" y1="10" x2="112" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="50%" stop-color="#1d4ed8" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M34 12C20.745 12 10 20.954 10 28C10 35.046 20.745 44 34 44C47.255 44 55.2 31.8 60 28C64.8 24.2 72.745 12 86 12C99.255 12 110 20.954 110 28C110 35.046 99.255 44 86 44C72.745 44 64.8 31.8 60 28C55.2 24.2 47.255 12 34 12Z"
+                stroke="url(#infinityGrad)"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h2 class="infinity-title">Learn without limits</h2>
+          <p class="infinity-tagline">Every tough concept is one clear explanation away from clicking.</p>
+          <p class="infinity-project-note" id="infinityProjectNote"></p>
+          <div class="starter-list">
+            <button type="button" class="starter-btn" data-topic="Algebra" data-prompt="Solve 2x + 5 = 17 step by step and explain why each step works.">
+              <div>
+                <div class="starter-btn-title">Solve 2x + 5 = 17 step by step</div>
+                <div class="starter-btn-topic">Algebra</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+            <button type="button" class="starter-btn" data-topic="Biology" data-prompt="Explain how photosynthesis works in simple steps.">
+              <div>
+                <div class="starter-btn-title">How does photosynthesis work?</div>
+                <div class="starter-btn-topic">Biology</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+            <button type="button" class="starter-btn" data-topic="Python" data-prompt="Teach me how Python for-loops work with one clear example.">
+              <div>
+                <div class="starter-btn-title">Explain Python for-loops with an example</div>
+                <div class="starter-btn-topic">Python</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const noteEl = document.getElementById("infinityProjectNote");
+      if (noteEl) {
+        noteEl.textContent = `Starting new session in ${project.name}`;
+      }
+
+      chatWindow.querySelectorAll(".starter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isLoading) return;
+          const starterTopic = btn.getAttribute("data-topic") || "";
+          const starterPrompt = btn.getAttribute("data-prompt") || "";
+          if (starterTopic) topicInput.value = starterTopic;
+          sendUserMessage(starterPrompt);
+        });
+      });
     }
 
     function escapeHtml(str) {
@@ -1221,8 +1498,18 @@
         .replace(/'/g, "&#39;");
     }
 
+    function cleanLatexInline(str) {
+      return str
+        .replace(/\$\$([^$]+)\$\$/g, "$1")
+        .replace(/\$([^$]+)\$/g, "$1")
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2")
+        .replace(/\\times/g, "×")
+        .replace(/\\div/g, "÷")
+        .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    }
+
     function formatMessageHtml(text) {
-      const escaped = escapeHtml(text);
+      const escaped = escapeHtml(cleanLatexInline(text));
       const codeBlocks = [];
 
       let processed = escaped.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
@@ -1273,243 +1560,52 @@
       return html || `<p>${escaped}</p>`;
     }
 
-    function appendMessageDom(role, text, isTyping = false) {
+    function getMessagesContainer() {
+      let container = chatWindow.querySelector(".messages-container");
+      if (!container) {
+        chatWindow.innerHTML = "";
+        container = document.createElement("div");
+        container.className = "messages-container";
+        chatWindow.appendChild(container);
+      }
+      return container;
+    }
+
+    function appendMessage(role, text, isTyping = false) {
+      const container = getMessagesContainer();
       const row = document.createElement("div");
-      row.className = `message-row ${role}`;
+      row.className = `message-row ${role === "user" ? "student" : "tutor"}`;
 
       const bubble = document.createElement("div");
       bubble.className = isTyping ? "bubble typing" : "bubble";
 
-      if (isTyping || role === "student") {
+      if (isTyping || role === "user") {
         bubble.textContent = text;
       } else {
         bubble.innerHTML = formatMessageHtml(text);
       }
 
       row.appendChild(bubble);
-      chatStream.appendChild(row);
+      container.appendChild(row);
       chatWindow.scrollTop = chatWindow.scrollHeight;
       return row;
     }
 
-    function renderChat() {
-      const project = getActiveProject();
+    function renderChatView() {
       const session = getActiveSession();
-
-      activeSessionHeading.textContent = session.title;
-      const subjectLabel = project.subject ? ` · ${project.subject}` : "";
-      const msgCount = session.messages.length;
-      const countLabel = msgCount === 1 ? "1 message" : `${msgCount} messages`;
-      activeBreadcrumb.textContent = `${project.name}${subjectLabel} · ${countLabel}`;
-
-      topicInput.value = session.topic || "";
-      chatStream.innerHTML = "";
-
-      if (session.messages.length === 0) {
-        const contextName = session.topic
-          ? `**${session.topic}**`
-          : `**${project.name}**`;
-        appendMessageDom(
-          "tutor",
-          `Hi! You're in **${session.title}** (${contextName}). Ask any question step by step, or tap **Quiz me** for a practice question.`
-        );
+      if (!session || session.messages.length === 0) {
+        showInfinityStage();
+        updateHeaderContext();
         return;
       }
-
-      for (const msg of session.messages) {
-        const role = msg.role === "user" ? "student" : "tutor";
-        appendMessageDom(role, msg.text);
-      }
-    }
-
-    function makeEditIconSvg() {
-      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
-    }
-
-    function makeTrashIconSvg() {
-      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`;
-    }
-
-    function renderSidebar() {
-      const query = searchQuery.trim().toLowerCase();
-      const activeProject = getActiveProject();
-      const activeSession = getActiveSession();
-
-      // Render Projects
-      projectsList.innerHTML = "";
-      const filteredProjects = workspace.projects.filter((project) => {
-        if (!query) return true;
-        const matchProj =
-          project.name.toLowerCase().includes(query) ||
-          (project.subject || "").toLowerCase().includes(query);
-        const matchSession = project.sessions.some(
-          (s) =>
-            s.title.toLowerCase().includes(query) ||
-            (s.topic || "").toLowerCase().includes(query)
-        );
-        return matchProj || matchSession;
+      chatWindow.innerHTML = "";
+      session.messages.forEach((msg) => {
+        appendMessage(msg.role, msg.text);
       });
-
-      if (filteredProjects.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "empty-list-note";
-        empty.textContent = "No matching projects.";
-        projectsList.appendChild(empty);
-      } else {
-        for (const project of filteredProjects) {
-          const li = document.createElement("li");
-          const isActive = project.id === activeProject.id;
-          li.className = `sidebar-row${isActive ? " active" : ""}`;
-
-          const mainBtn = document.createElement("button");
-          mainBtn.type = "button";
-          mainBtn.className = "item-main";
-          mainBtn.setAttribute("aria-current", isActive ? "true" : "false");
-
-          const nameSpan = document.createElement("span");
-          nameSpan.className = "item-name";
-          nameSpan.textContent = project.name;
-
-          const metaSpan = document.createElement("span");
-          metaSpan.className = "item-meta";
-          const sessCount = project.sessions.length;
-          const sessLabel = sessCount === 1 ? "1 session" : `${sessCount} sessions`;
-          metaSpan.textContent = project.subject ? `${project.subject} · ${sessLabel}` : sessLabel;
-
-          mainBtn.appendChild(nameSpan);
-          mainBtn.appendChild(metaSpan);
-          mainBtn.addEventListener("click", () => {
-            if (isLoading) return;
-            workspace.activeProjectId = project.id;
-            workspace.activeSessionId = project.sessions[0].id;
-            saveWorkspace();
-            hideError();
-            renderAll();
-            closeMobileSidebar();
-          });
-
-          const actions = document.createElement("div");
-          actions.className = "item-actions";
-
-          const renameBtn = document.createElement("button");
-          renameBtn.type = "button";
-          renameBtn.className = "icon-btn";
-          renameBtn.innerHTML = makeEditIconSvg();
-          renameBtn.setAttribute("aria-label", `Rename project ${project.name}`);
-          renameBtn.addEventListener("click", () => openProjectModal(project));
-
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "icon-btn danger";
-          deleteBtn.innerHTML = makeTrashIconSvg();
-          deleteBtn.setAttribute("aria-label", `Delete project ${project.name}`);
-          deleteBtn.addEventListener("click", () => requestDeleteProject(project));
-
-          actions.appendChild(renameBtn);
-          actions.appendChild(deleteBtn);
-
-          li.appendChild(mainBtn);
-          li.appendChild(actions);
-          projectsList.appendChild(li);
-        }
-      }
-
-      // Render Sessions for active project
-      sessionsList.innerHTML = "";
-      const filteredSessions = activeProject.sessions.filter((session) => {
-        if (!query) return true;
-        return (
-          session.title.toLowerCase().includes(query) ||
-          (session.topic || "").toLowerCase().includes(query)
-        );
-      });
-
-      if (filteredSessions.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "empty-list-note";
-        empty.textContent = "No matching sessions in this project.";
-        sessionsList.appendChild(empty);
-      } else {
-        for (const session of filteredSessions) {
-          const li = document.createElement("li");
-          const isActive = session.id === activeSession.id;
-          li.className = `sidebar-row${isActive ? " active" : ""}`;
-
-          const mainBtn = document.createElement("button");
-          mainBtn.type = "button";
-          mainBtn.className = "item-main";
-          mainBtn.setAttribute("aria-current", isActive ? "true" : "false");
-
-          const nameSpan = document.createElement("span");
-          nameSpan.className = "item-name";
-          nameSpan.textContent = session.title;
-
-          const metaSpan = document.createElement("span");
-          metaSpan.className = "item-meta";
-          const count = session.messages.length;
-          const countText = count === 0 ? "Empty" : count === 1 ? "1 msg" : `${count} msgs`;
-          const timeText = formatRelativeTime(session.updatedAt);
-          metaSpan.textContent = session.topic
-            ? `${session.topic} · ${countText}`
-            : `${countText} · ${timeText}`;
-
-          mainBtn.appendChild(nameSpan);
-          mainBtn.appendChild(metaSpan);
-          mainBtn.addEventListener("click", () => {
-            if (isLoading) return;
-            workspace.activeSessionId = session.id;
-            saveWorkspace();
-            hideError();
-            renderAll();
-            closeMobileSidebar();
-          });
-
-          const actions = document.createElement("div");
-          actions.className = "item-actions";
-
-          const renameBtn = document.createElement("button");
-          renameBtn.type = "button";
-          renameBtn.className = "icon-btn";
-          renameBtn.innerHTML = makeEditIconSvg();
-          renameBtn.setAttribute("aria-label", `Rename session ${session.title}`);
-          renameBtn.addEventListener("click", () => openSessionModal(session));
-
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "icon-btn danger";
-          deleteBtn.innerHTML = makeTrashIconSvg();
-          deleteBtn.setAttribute("aria-label", `Delete session ${session.title}`);
-          deleteBtn.addEventListener("click", () => requestDeleteSession(session));
-
-          actions.appendChild(renameBtn);
-          actions.appendChild(deleteBtn);
-
-          li.appendChild(mainBtn);
-          li.appendChild(actions);
-          sessionsList.appendChild(li);
-        }
-      }
+      updateHeaderContext();
     }
 
-    function renderAll() {
-      renderSidebar();
-      renderChat();
-    }
-
-    // Mobile drawer helpers
-    function openMobileSidebar() {
-      studySidebar.classList.add("open");
-      drawerBackdrop.classList.add("open");
-      openSidebarBtn.setAttribute("aria-expanded", "true");
-    }
-
-    function closeMobileSidebar() {
-      studySidebar.classList.remove("open");
-      drawerBackdrop.classList.remove("open");
-      openSidebarBtn.setAttribute("aria-expanded", "false");
-    }
-
-    // Project & Session Modals
+    // Modals
     function openProjectModal(projectToEdit = null) {
       editingProjectId = projectToEdit ? projectToEdit.id : null;
       projectModalTitle.textContent = projectToEdit ? "Rename Study Project" : "New Study Project";
@@ -1525,15 +1621,10 @@
       editingProjectId = null;
     }
 
-    function openSessionModal(sessionToEdit = null) {
-      const project = getActiveProject();
-      editingSessionId = sessionToEdit ? sessionToEdit.id : null;
-      sessionModalTitle.textContent = sessionToEdit
-        ? "Rename Study Session"
-        : `New Session in ${project.name}`;
-      saveSessionBtn.textContent = sessionToEdit ? "Save changes" : "Create session";
-      sessionTitleInput.value = sessionToEdit ? sessionToEdit.title : `Session ${project.sessions.length + 1}`;
-      sessionTopicInput.value = sessionToEdit ? sessionToEdit.topic || "" : "";
+    function openSessionModal(sessionToEdit) {
+      editingSessionId = sessionToEdit.id;
+      sessionTitleInput.value = sessionToEdit.title;
+      sessionTopicInput.value = sessionToEdit.topic || "";
       sessionModal.classList.add("open");
       sessionTitleInput.focus();
       sessionTitleInput.select();
@@ -1544,9 +1635,9 @@
       editingSessionId = null;
     }
 
-    function openConfirmModal(title, description, onConfirm) {
+    function openConfirmModal(title, desc, onConfirm) {
       confirmModalTitle.textContent = title;
-      confirmModalDesc.textContent = description;
+      confirmModalDesc.textContent = desc;
       pendingConfirmAction = onConfirm;
       confirmModal.classList.add("open");
       confirmDeleteBtn.focus();
@@ -1558,42 +1649,24 @@
     }
 
     function requestDeleteProject(project) {
-      if (isLoading) return;
+      const count = project.sessions.length;
       openConfirmModal(
         `Delete "${project.name}"?`,
-        `This removes the project and all ${project.sessions.length} study session(s) inside it.`,
+        `This removes the project and its ${count} saved ${count === 1 ? "session" : "sessions"}.`,
         () => {
           workspace.projects = workspace.projects.filter((p) => p.id !== project.id);
           if (workspace.projects.length === 0) {
-            const fallback = createDefaultWorkspace();
-            workspace = fallback;
+            workspace = createDefaultWorkspace([]);
           } else if (workspace.activeProjectId === project.id) {
-            workspace.activeProjectId = workspace.projects[0].id;
-            workspace.activeSessionId = workspace.projects[0].sessions[0].id;
+            const nextProj = workspace.projects[0];
+            workspace.activeProjectId = nextProj.id;
+            workspace.activeSessionId = nextProj.sessions[0] ? nextProj.sessions[0].id : null;
           }
+          const activeSess = getActiveSession();
+          topicInput.value = activeSess ? activeSess.topic || "" : "";
           saveWorkspace();
-          renderAll();
-        }
-      );
-    }
-
-    function requestDeleteSession(session) {
-      if (isLoading) return;
-      const project = getActiveProject();
-      openConfirmModal(
-        `Delete "${session.title}"?`,
-        "This removes all messages saved in this study session.",
-        () => {
-          project.sessions = project.sessions.filter((s) => s.id !== session.id);
-          if (project.sessions.length === 0) {
-            project.sessions = [createSessionObj("Session 1", "")];
-          }
-          if (workspace.activeSessionId === session.id) {
-            workspace.activeSessionId = project.sessions[0].id;
-          }
-          project.updatedAt = Date.now();
-          saveWorkspace();
-          renderAll();
+          renderSidebar();
+          renderChatView();
         }
       );
     }
@@ -1613,146 +1686,34 @@
       sendBtn.disabled = loading;
       quizBtn.disabled = loading;
       clearBtn.disabled = loading;
-      headerNewSessionBtn.disabled = loading;
+      newProjectBtn.disabled = loading;
     }
 
     function autoResizeTextarea() {
       messageInput.style.height = "auto";
-      messageInput.style.height = Math.min(messageInput.scrollHeight, 128) + "px";
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + "px";
     }
 
-    function buildSystemInstruction(topic, project) {
-      const lines = [SYSTEM_INSTRUCTION];
-      if (project?.name) {
-        const subjectPart = project.subject ? ` (${project.subject})` : "";
-        lines.push(`Current study project: "${project.name}${subjectPart}".`);
-      }
-      if (topic) {
-        lines.push(
-          `Current topic context from the student: "${topic}". Keep your answers and practice questions focused on this topic when relevant.`
-        );
-      }
-      return lines.join("\n\n");
-    }
-
-    function promptForSessionKey() {
-      return new Promise((resolve) => {
-        pendingKeyResolve = resolve;
-        apiKeyInput.value = "";
-        keyModal.classList.add("open");
-        apiKeyInput.focus();
-      });
-    }
-
-    async function callGeminiDirect(contents, topic, project) {
-      if (!sessionApiKey) {
-        const entered = await promptForSessionKey();
-        if (!entered) {
-          throw new Error("NO_KEY");
-        }
-        sessionApiKey = entered;
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`;
-      const response = await fetch(url, {
+    async function requestTutorReply(contents, topic, projectName) {
+      const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": sessionApiKey
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: buildSystemInstruction(topic, project) }]
-          },
-          contents
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, project: projectName, contents })
       });
 
-      if (!response.ok) {
-        if (response.status === 400 || response.status === 401 || response.status === 403) {
-          sessionApiKey = "";
-          throw new Error("AUTH_ERROR");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 429) {
+          throw new Error("Too many requests right now. Please wait a few seconds and try again.");
         }
-        if (response.status === 429) {
-          throw new Error("RATE_LIMIT");
-        }
-        throw new Error("API_ERROR");
+        throw new Error(data.error || "Unable to connect to the AI Tutor right now. Please try again.");
       }
 
-      const data = await response.json();
-      const parts = data?.candidates?.[0]?.content?.parts;
-      const reply = Array.isArray(parts)
-        ? parts.map((p) => p.text || "").join("").trim()
-        : "";
-
-      if (!reply) {
-        throw new Error("EMPTY_REPLY");
-      }
-      return reply;
-    }
-
-    async function requestTutorReply(contents, topic, project) {
-      if (window.location.protocol.startsWith("http") && !sessionApiKey) {
-        try {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              topic,
-              project: project?.name || "",
-              contents
-            })
-          });
-
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.reply) return data.reply;
-            throw new Error("EMPTY_REPLY");
-          }
-
-          if (res.status === 404 || res.status === 405) {
-            return await callGeminiDirect(contents, topic, project);
-          }
-
-          const errData = await res.json().catch(() => ({}));
-          if (errData?.code === "NO_SERVER_KEY") {
-            return await callGeminiDirect(contents, topic, project);
-          }
-          if (res.status === 429) throw new Error("RATE_LIMIT");
-          if (res.status === 401 || res.status === 403) throw new Error("AUTH_ERROR");
-          throw new Error("API_ERROR");
-        } catch (err) {
-          if (err instanceof TypeError) {
-            return await callGeminiDirect(contents, topic, project);
-          }
-          throw err;
-        }
+      if (!data.reply) {
+        throw new Error("The tutor couldn't generate an answer for that. Try rephrasing your question.");
       }
 
-      return await callGeminiDirect(contents, topic, project);
-    }
-
-    function getFriendlyErrorMessage(err) {
-      switch (err?.message) {
-        case "NO_KEY":
-          return "Please enter a valid Gemini API key to chat with the tutor.";
-        case "AUTH_ERROR":
-          return "Authentication failed. Please check your Gemini API key and try again.";
-        case "RATE_LIMIT":
-          return "Too many requests right now. Please wait a few seconds and try again.";
-        case "EMPTY_REPLY":
-          return "The tutor couldn't generate an answer for that. Try rephrasing your question.";
-        default:
-          return "Sorry, something went wrong connecting to the tutor. Please check your connection and try again.";
-      }
-    }
-
-    function maybeAutoTitleSession(session, promptText, topic) {
-      const isDefault = /^(New Session|Session \d+|Getting Started)$/i.test(session.title.trim());
-      if (!isDefault) return;
-      const source = (topic || promptText || "").replace(/\s+/g, " ").trim();
-      if (!source) return;
-      session.title = source.length > 42 ? `${source.slice(0, 42).trimEnd()}…` : source;
+      return data.reply;
     }
 
     async function sendUserMessage(text) {
@@ -1763,47 +1724,56 @@
       setLoading(true);
 
       const project = getActiveProject();
-      const session = getActiveSession();
       const topic = topicInput.value.trim();
+      const active = getActiveSession();
+      const priorContents = active
+        ? active.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }))
+        : [];
 
-      if (session.messages.length === 0) {
-        chatStream.innerHTML = "";
-      }
-
-      appendMessageDom("student", trimmed);
-
-      const historyContents = session.messages.map((m) => ({
-        role: m.role,
-        parts: [{ text: m.text }]
-      }));
-
-      const nextContents = [
-        ...historyContents,
-        { role: "user", parts: [{ text: trimmed }] }
-      ];
-
-      const typingRow = appendMessageDom("tutor", "Thinking...", true);
+      appendMessage("user", trimmed);
+      const typingRow = appendMessage("model", "Thinking...", true);
 
       try {
-        const reply = await requestTutorReply(nextContents, topic, project);
+        const nextContents = [
+          ...priorContents,
+          { role: "user", parts: [{ text: trimmed }] }
+        ];
+
+        const reply = await requestTutorReply(nextContents, topic, project.name);
         typingRow.remove();
+        appendMessage("model", reply);
 
         const now = Date.now();
-        session.messages.push({ role: "user", text: trimmed, timestamp: now });
-        session.messages.push({ role: "model", text: reply, timestamp: now });
-        session.topic = topic;
-        session.updatedAt = now;
-        project.updatedAt = now;
-        maybeAutoTitleSession(session, trimmed, topic);
+        if (active) {
+          active.messages.push({ role: "user", text: trimmed });
+          active.messages.push({ role: "model", text: reply });
+          if (topic) active.topic = topic;
+          active.updatedAt = now;
+          project.sessions = [active, ...project.sessions.filter((s) => s.id !== active.id)];
+        } else {
+          const newSession = {
+            id: "chat_" + now.toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+            title: deriveTitle(trimmed, topic),
+            topic,
+            messages: [
+              { role: "user", text: trimmed },
+              { role: "model", text: reply }
+            ],
+            updatedAt: now
+          };
+          project.sessions = [newSession, ...project.sessions];
+          workspace.activeSessionId = newSession.id;
+        }
 
+        project.updatedAt = now;
         saveWorkspace();
-        renderAll();
+        renderSidebar();
       } catch (err) {
         typingRow.remove();
-        if (session.messages.length === 0) {
-          // Keep user's attempted message visible above welcome only when needed, or restore clean view on dismiss
+        if (!getActiveSession()) {
+          showInfinityStage();
         }
-        showError(getFriendlyErrorMessage(err));
+        showError(err.message || "Sorry, something went wrong connecting to the tutor.");
       } finally {
         setLoading(false);
         messageInput.focus();
@@ -1811,10 +1781,6 @@
     }
 
     // Event Listeners
-    openSidebarBtn.addEventListener("click", openMobileSidebar);
-    closeSidebarBtn.addEventListener("click", closeMobileSidebar);
-    drawerBackdrop.addEventListener("click", closeMobileSidebar);
-
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       renderSidebar();
@@ -1823,16 +1789,6 @@
     newProjectBtn.addEventListener("click", () => {
       if (isLoading) return;
       openProjectModal(null);
-    });
-
-    newSessionBtn.addEventListener("click", () => {
-      if (isLoading) return;
-      openSessionModal(null);
-    });
-
-    headerNewSessionBtn.addEventListener("click", () => {
-      if (isLoading) return;
-      openSessionModal(null);
     });
 
     projectForm.addEventListener("submit", (e) => {
@@ -1849,16 +1805,18 @@
           target.updatedAt = Date.now();
         }
       } else {
-        const newProj = createProjectObj(name, subject, "Session 1");
-        workspace.projects.unshift(newProj);
-        workspace.activeProjectId = newProj.id;
-        workspace.activeSessionId = newProj.sessions[0].id;
+        const created = makeProject(name, subject, []);
+        workspace.projects.unshift(created);
+        workspace.activeProjectId = created.id;
+        workspace.activeSessionId = null;
+        topicInput.value = "";
       }
 
       saveWorkspace();
       closeProjectModal();
-      renderAll();
-      closeMobileSidebar();
+      renderSidebar();
+      renderChatView();
+      closeSidebarMobile();
     });
 
     cancelProjectBtn.addEventListener("click", closeProjectModal);
@@ -1867,45 +1825,32 @@
       e.preventDefault();
       const title = sessionTitleInput.value.trim();
       const topic = sessionTopicInput.value.trim();
-      if (!title) return;
+      if (!title || !editingSessionId) return;
 
       const project = getActiveProject();
-      if (editingSessionId) {
-        const target = project.sessions.find((s) => s.id === editingSessionId);
-        if (target) {
-          target.title = title;
-          target.topic = topic;
-          target.updatedAt = Date.now();
+      const target = project.sessions.find((s) => s.id === editingSessionId);
+      if (target) {
+        target.title = title;
+        target.topic = topic;
+        target.updatedAt = Date.now();
+        if (workspace.activeSessionId === target.id) {
+          topicInput.value = topic;
         }
-      } else {
-        const newSess = createSessionObj(title, topic);
-        project.sessions.unshift(newSess);
-        project.updatedAt = Date.now();
-        workspace.activeSessionId = newSess.id;
       }
 
       saveWorkspace();
       closeSessionModal();
-      renderAll();
-      closeMobileSidebar();
-      messageInput.focus();
+      renderSidebar();
+      updateHeaderContext();
     });
 
     cancelSessionBtn.addEventListener("click", closeSessionModal);
 
     cancelConfirmBtn.addEventListener("click", closeConfirmModal);
     confirmDeleteBtn.addEventListener("click", () => {
-      const action = pendingConfirmAction;
+      const fn = pendingConfirmAction;
       closeConfirmModal();
-      if (typeof action === "function") action();
-    });
-
-    topicInput.addEventListener("input", () => {
-      const session = getActiveSession();
-      session.topic = topicInput.value.trim();
-      session.updatedAt = Date.now();
-      saveWorkspace();
-      renderSidebar();
+      if (typeof fn === "function") fn();
     });
 
     chatForm.addEventListener("submit", (e) => {
@@ -1926,6 +1871,15 @@
 
     messageInput.addEventListener("input", autoResizeTextarea);
 
+    topicInput.addEventListener("input", () => {
+      const active = getActiveSession();
+      if (active) {
+        active.topic = topicInput.value.trim();
+        saveWorkspace();
+        renderSidebar();
+      }
+    });
+
     quizBtn.addEventListener("click", () => {
       const topic = topicInput.value.trim();
       const prompt = topic
@@ -1936,50 +1890,48 @@
 
     clearBtn.addEventListener("click", () => {
       if (isLoading) return;
-      const session = getActiveSession();
-      session.messages = [];
-      session.updatedAt = Date.now();
-      saveWorkspace();
+      workspace.activeSessionId = null;
+      topicInput.value = "";
       hideError();
-      renderAll();
+      saveWorkspace();
+      renderSidebar();
+      renderChatView();
+      closeSidebarMobile();
       messageInput.focus();
     });
 
+    clearAllBtn.addEventListener("click", () => {
+      if (isLoading) return;
+      const project = getActiveProject();
+      openConfirmModal(
+        `Clear sessions in "${project.name}"?`,
+        "This removes all saved study sessions inside this project.",
+        () => {
+          project.sessions = [];
+          workspace.activeSessionId = null;
+          topicInput.value = "";
+          saveWorkspace();
+          renderSidebar();
+          renderChatView();
+        }
+      );
+    });
+
+    openSidebarBtn.addEventListener("click", openSidebarMobile);
+    closeSidebarBtn.addEventListener("click", closeSidebarMobile);
+    sidebarBackdrop.addEventListener("click", closeSidebarMobile);
     errorClose.addEventListener("click", hideError);
-
-    keyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = apiKeyInput.value.trim();
-      apiKeyInput.value = "";
-      keyModal.classList.remove("open");
-      if (pendingKeyResolve) {
-        pendingKeyResolve(val);
-        pendingKeyResolve = null;
-      }
-    });
-
-    cancelKeyBtn.addEventListener("click", () => {
-      apiKeyInput.value = "";
-      keyModal.classList.remove("open");
-      if (pendingKeyResolve) {
-        pendingKeyResolve("");
-        pendingKeyResolve = null;
-      }
-    });
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (projectModal.classList.contains("open")) closeProjectModal();
       else if (sessionModal.classList.contains("open")) closeSessionModal();
       else if (confirmModal.classList.contains("open")) closeConfirmModal();
-      else if (keyModal.classList.contains("open")) cancelKeyBtn.click();
-      else if (studySidebar.classList.contains("open")) closeMobileSidebar();
+      else if (sidebar.classList.contains("open")) closeSidebarMobile();
     });
 
-    // Initialize
-    workspace = loadWorkspace();
-    saveWorkspace();
-    renderAll();
+    renderSidebar();
+    renderChatView();
   </script>
 </body>
 </html>
