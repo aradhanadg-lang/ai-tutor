@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Gyan Spark - AI Tutor</title><meta name="google-site-verification" content="nE86SxRtfcI2VuqQvyzckCj7sBCPHmU9WGR3ciBSWMg" />
-<meta name="description" content="Gyan Spark is an AI Tutor that answers questions on math, science, programming, history, and more step by step." />
+  <title>AI Tutor</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg-main: #ebf1fb;
+      --sidebar-bg: #f8fafd;
       --surface: #ffffff;
-      --border: #e2e8f0;
-      --text: #1e293b;
+      --border: #d6e2f3;
+      --border-strong: #bfd0ea;
+      --text: #0f172a;
       --muted: #64748b;
-      --student-bg: #dbeafe;
-      --student-text: #0f172a;
-      --tutor-bg: #dcfce7;
-      --tutor-text: #0f172a;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --quiz-bg: #f1f5f9;
-      --quiz-hover: #e2e8f0;
+      --faded-tagline: rgba(71, 85, 105, 0.78);
+      --student-bg: #1d4ed8;
+      --student-text: #ffffff;
+      --tutor-bg: #ffffff;
+      --tutor-text: #1e293b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --active-item: #e3ecfc;
       --error-bg: #fef2f2;
       --error-border: #fecaca;
       --error-text: #991b1b;
@@ -33,78 +34,277 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg);
+      background: var(--bg-main);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
+    .layout {
       display: flex;
-      flex-direction: column;
       height: 100dvh;
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--surface);
-      box-shadow: 0 1px 12px rgba(15, 23, 42, 0.06);
+      width: 100%;
+      overflow: hidden;
     }
 
-    /* Header */
-    header {
+    /* Sidebar (Chat History) */
+    .sidebar {
+      width: 276px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 40;
+    }
+
+    .sidebar-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 14px 16px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .new-chat-btn {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .new-chat-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .new-chat-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .close-sidebar-btn {
+      display: none;
+      border: 1px solid var(--border);
       background: var(--surface);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-empty {
+      padding: 28px 14px;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .history-item:hover {
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    .history-item.active {
+      background: var(--active-item);
+    }
+
+    .history-select {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 6px 8px;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .history-item-title {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item.active .history-item-title {
+      color: var(--primary);
+    }
+
+    .history-item-meta {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-delete {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 1rem;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .history-delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
     }
 
-    .clear-btn {
-      border: 1px solid var(--border);
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .sidebar-footer.visible {
+      display: block;
+    }
+
+    .clear-history-btn {
+      width: 100%;
+      border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
-      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      padding: 7px 8px;
       border-radius: 8px;
       cursor: pointer;
     }
 
-    .clear-btn:hover {
-      background: var(--bg);
+    .clear-history-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
       color: var(--text);
     }
 
-    /* Topic bar */
-    .topic-bar {
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Workspace */
+    .app {
+      flex: 1;
+      min-width: 0;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      height: 100dvh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 18%, rgba(255, 255, 255, 0.86) 0%, rgba(235, 241, 251, 0) 70%),
+        radial-gradient(circle at 85% 88%, rgba(191, 219, 254, 0.48) 0%, rgba(235, 241, 251, 0) 55%),
+        radial-gradient(circle at 15% 75%, rgba(207, 226, 255, 0.38) 0%, rgba(235, 241, 251, 0) 50%);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      padding: 10px 16px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--border);
-      background: #fafafa;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
       flex-shrink: 0;
     }
 
-    .topic-label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .topic-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      max-width: 440px;
+      justify-content: flex-end;
+      min-width: 0;
     }
 
     #topicInput {
       flex: 1;
       min-width: 0;
-      padding: 9px 12px;
-      font-size: 16px;
+      padding: 8px 12px;
+      font-size: 15px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--surface);
@@ -114,17 +314,17 @@
 
     #topicInput:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
     #quizBtn {
-      padding: 9px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
+      padding: 8px 14px;
+      min-height: 38px;
+      font-size: 0.88rem;
       font-weight: 600;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--quiz-bg);
+      background: var(--surface);
       color: var(--text);
       cursor: pointer;
       white-space: nowrap;
@@ -132,7 +332,9 @@
     }
 
     #quizBtn:hover:not(:disabled) {
-      background: var(--quiz-hover);
+      border-color: #93b4eb;
+      background: #f0f5fe;
+      color: var(--primary);
     }
 
     #quizBtn:disabled {
@@ -140,21 +342,110 @@
       cursor: not-allowed;
     }
 
-    /* Chat window */
+    /* Chat & Infinity Start Stage */
     #chatWindow {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
       scroll-behavior: smooth;
+    }
+
+    .infinity-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .infinity-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .infinity-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .infinity-tagline {
+      margin: 10px 0 0;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--faded-tagline);
+      max-width: 430px;
+    }
+
+    .starter-list {
+      margin-top: 26px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .starter-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .starter-btn:hover:not(:disabled) {
+      border-color: #93b4eb;
+      background: #ffffff;
+    }
+
+    .starter-btn-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .starter-btn-topic {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .messages-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .message-row {
       display: flex;
       flex-direction: column;
-      max-width: 85%;
+      max-width: 84%;
     }
 
     .message-row.student {
@@ -168,10 +459,10 @@
     }
 
     .bubble {
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 16px;
-      line-height: 1.5;
-      font-size: 0.96rem;
+      line-height: 1.55;
+      font-size: 0.95rem;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -185,7 +476,9 @@
     .tutor .bubble {
       background: var(--tutor-bg);
       color: var(--tutor-text);
+      border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     .bubble p {
@@ -206,17 +499,18 @@
     }
 
     .bubble pre {
-      background: rgba(15, 23, 42, 0.08);
-      padding: 10px;
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 10px 12px;
       border-radius: 8px;
       overflow-x: auto;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       margin: 6px 0;
     }
 
     .bubble code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: rgba(15, 23, 42, 0.08);
+      background: rgba(15, 23, 42, 0.07);
       padding: 1px 5px;
       border-radius: 4px;
       font-size: 0.9em;
@@ -225,6 +519,7 @@
     .bubble pre code {
       background: transparent;
       padding: 0;
+      color: inherit;
     }
 
     .typing {
@@ -233,13 +528,15 @@
     }
 
     .error-banner {
-      margin: 0 16px 8px;
+      margin: 0 auto 8px;
+      width: calc(100% - 32px);
+      max-width: 760px;
       padding: 10px 12px;
       background: var(--error-bg);
       border: 1px solid var(--error-border);
       color: var(--error-text);
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -260,45 +557,52 @@
     }
 
     /* Input bar */
+    .composer-wrap {
+      padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
     .input-bar {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
       display: flex;
       gap: 8px;
       align-items: flex-end;
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
+      padding: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
       background: var(--surface);
-      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .input-bar:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
     #messageInput {
       flex: 1;
       min-width: 0;
       resize: none;
-      padding: 10px 12px;
+      padding: 8px 10px;
       font-size: 16px;
       font-family: inherit;
       line-height: 1.4;
       max-height: 120px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
+      border: none;
+      background: transparent;
       color: var(--text);
       outline: none;
     }
 
-    #messageInput:focus {
-      border-color: var(--primary);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
     #sendBtn {
       padding: 10px 18px;
-      min-height: 44px;
-      font-size: 0.95rem;
+      min-height: 42px;
+      font-size: 0.92rem;
       font-weight: 600;
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--primary);
       color: #ffffff;
       cursor: pointer;
@@ -310,157 +614,123 @@
     }
 
     #sendBtn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
-    /* Masked key modal (only shown if no backend proxy is running) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+      .sidebar.open {
+        transform: translateX(0);
+      }
 
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
-    }
+      .menu-btn,
+      .close-sidebar-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    .modal-card h2 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-    }
-
-    .modal-card p {
-      margin: 0 0 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .modal-card input {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .modal-actions button {
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .modal-actions .primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+      .topic-controls {
+        max-width: none;
+      }
     }
 
     @media (max-width: 520px) {
+      header {
+        padding: 10px 12px;
+      }
+      #chatWindow {
+        padding: 14px 12px;
+      }
+      .composer-wrap {
+        padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+      }
       .message-row {
         max-width: 90%;
-      }
-      .topic-bar {
-        padding: 8px 12px;
-      }
-      header, #chatWindow {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-      .input-bar {
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>AI Tutor</h1>
-      <button type="button" id="clearBtn" class="clear-btn">New chat</button>
-    </header>
+  <div class="layout">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <div class="topic-bar">
-      <label for="topicInput" class="topic-label">Topic</label>
-      <input
-        id="topicInput"
-        type="text"
-        placeholder="Optional (e.g. Fractions, Python, World War II)"
-        autocomplete="off"
-      />
-      <button type="button" id="quizBtn">Quiz me</button>
-    </div>
-
-    <main id="chatWindow" aria-live="polite"></main>
-
-    <div id="errorBanner" class="error-banner" role="alert">
-      <span id="errorText"></span>
-      <button type="button" id="errorClose" class="error-close" aria-label="Dismiss error">&times;</button>
-    </div>
-
-    <form id="chatForm" class="input-bar">
-      <textarea
-        id="messageInput"
-        rows="1"
-        placeholder="Ask any question..."
-        aria-label="Your question"
-      ></textarea>
-      <button type="submit" id="sendBtn">Send</button>
-    </form>
-  </div>
-
-  <!-- Only used if running index.html without a backend proxy -->
-  <div id="keyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
-    <div class="modal-card">
-      <h2 id="keyModalTitle">Connect Gemini API</h2>
-      <p>No backend proxy was detected. Enter your Gemini API key to chat directly from this browser. It stays hidden and is only kept in memory for this tab.</p>
-      <form id="keyForm">
-        <input
-          id="apiKeyInput"
-          type="password"
-          placeholder="Enter API key (kept hidden)"
-          autocomplete="off"
-          required
-        />
-        <div class="modal-actions">
-          <button type="button" id="cancelKeyBtn">Cancel</button>
-          <button type="submit" class="primary">Save</button>
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Chat history</span>
+        <div class="sidebar-actions">
+          <button type="button" id="clearBtn" class="new-chat-btn">+ New chat</button>
+          <button type="button" id="closeSidebarBtn" class="close-sidebar-btn" aria-label="Close chat history">&times;</button>
         </div>
-      </form>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+
+      <div id="sidebarFooter" class="sidebar-footer">
+        <button type="button" id="clearAllBtn" class="clear-history-btn">Clear all history</button>
+      </div>
+    </aside>
+
+    <div class="app">
+      <header>
+        <div class="header-left">
+          <button type="button" id="openSidebarBtn" class="menu-btn" aria-label="Open chat history">&#9776;</button>
+          <h1>AI Tutor</h1>
+        </div>
+
+        <div class="topic-controls">
+          <input
+            id="topicInput"
+            type="text"
+            placeholder="Optional topic (e.g. Fractions, Python)"
+            aria-label="Topic"
+            autocomplete="off"
+          />
+          <button type="button" id="quizBtn">Quiz me</button>
+        </div>
+      </header>
+
+      <main id="chatWindow" aria-live="polite"></main>
+
+      <div id="errorBanner" class="error-banner" role="alert">
+        <span id="errorText"></span>
+        <button type="button" id="errorClose" class="error-close" aria-label="Dismiss error">&times;</button>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="chatForm" class="input-bar">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Ask any question..."
+            aria-label="Your question"
+          ></textarea>
+          <button type="submit" id="sendBtn">Send</button>
+        </form>
+      </div>
     </div>
   </div>
 
   <script>
-    const SYSTEM_INSTRUCTION =
-      "You are a helpful tutor who can answer any question on any topic. Answer the student's question directly and clearly. Explain the reasoning in simple steps so the student understands why. If the question is a problem to solve, show the steps and the final answer. If the question is unclear, ask one short clarifying question. If the student asks for a practice question or quiz, give one question without the answer and wait for their reply. Keep replies under 150 words unless the student asks for more detail.";
+    const STORAGE_KEY = "ai_tutor_chat_history_v1";
 
-    const MODEL_NAME = "gemini-2.5-flash";
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const openSidebarBtn = document.getElementById("openSidebarBtn");
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    const historyList = document.getElementById("historyList");
+    const sidebarFooter = document.getElementById("sidebarFooter");
+    const clearAllBtn = document.getElementById("clearAllBtn");
 
     const chatWindow = document.getElementById("chatWindow");
     const topicInput = document.getElementById("topicInput");
@@ -473,24 +743,191 @@
     const errorText = document.getElementById("errorText");
     const errorClose = document.getElementById("errorClose");
 
-    const keyModal = document.getElementById("keyModal");
-    const keyForm = document.getElementById("keyForm");
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const cancelKeyBtn = document.getElementById("cancelKeyBtn");
-
-    // Full conversation history sent to Gemini on each turn
-    let conversationHistory = [];
+    let sessions = loadSessions();
+    let activeSessionId = null;
     let isLoading = false;
-    // Only populated in-memory if user runs standalone without server.js
-    let sessionApiKey = "";
-    let pendingKeyResolve = null;
 
-    function showWelcomeMessage() {
-      chatWindow.innerHTML = "";
-      appendMessage(
-        "tutor",
-        "Hi! I'm your **AI Tutor**. Ask me anything about math, science, history, languages, programming, or any other topic—or tap **Quiz me** for a practice question."
-      );
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(0, 50)));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getActiveSession() {
+      if (!activeSessionId) return null;
+      return sessions.find((s) => s.id === activeSessionId) || null;
+    }
+
+    function deriveTitle(text, topic) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (clean) return clean.length <= 46 ? clean : clean.slice(0, 43).trimEnd() + "...";
+      if (topic) return topic;
+      return "New chat";
+    }
+
+    function formatRelativeTime(ts) {
+      const mins = Math.floor(Math.max(0, Date.now() - ts) / 60000);
+      if (mins < 1) return "Just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days === 1) return "Yesterday";
+      return `${days}d ago`;
+    }
+
+    function openSidebarMobile() {
+      sidebar.classList.add("open");
+      sidebarBackdrop.classList.add("open");
+    }
+
+    function closeSidebarMobile() {
+      sidebar.classList.remove("open");
+      sidebarBackdrop.classList.remove("open");
+    }
+
+    function renderSidebar() {
+      historyList.innerHTML = "";
+
+      if (sessions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "No saved chats yet. Ask any question to build your study history.";
+        historyList.appendChild(empty);
+        sidebarFooter.classList.remove("visible");
+        return;
+      }
+
+      sidebarFooter.classList.add("visible");
+
+      sessions.forEach((session) => {
+        const item = document.createElement("div");
+        item.className = "history-item" + (session.id === activeSessionId ? " active" : "");
+
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "history-select";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "history-item-title";
+        titleEl.textContent = session.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "history-item-meta";
+        const count = session.messages.length;
+        const metaParts = [];
+        if (session.topic) metaParts.push(session.topic);
+        metaParts.push(`${count} ${count === 1 ? "msg" : "msgs"}`);
+        metaParts.push(formatRelativeTime(session.updatedAt));
+        metaEl.textContent = metaParts.join(" · ");
+
+        selectBtn.appendChild(titleEl);
+        selectBtn.appendChild(metaEl);
+
+        selectBtn.addEventListener("click", () => {
+          if (isLoading) return;
+          activeSessionId = session.id;
+          topicInput.value = session.topic || "";
+          hideError();
+          renderSidebar();
+          renderChatView();
+          closeSidebarMobile();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "history-delete";
+        deleteBtn.setAttribute("aria-label", `Delete ${session.title}`);
+        deleteBtn.innerHTML = "&times;";
+        deleteBtn.addEventListener("click", () => {
+          if (isLoading) return;
+          sessions = sessions.filter((s) => s.id !== session.id);
+          if (activeSessionId === session.id) {
+            activeSessionId = null;
+            topicInput.value = "";
+          }
+          saveSessions();
+          renderSidebar();
+          renderChatView();
+        });
+
+        item.appendChild(selectBtn);
+        item.appendChild(deleteBtn);
+        historyList.appendChild(item);
+      });
+    }
+
+    function showInfinityStage() {
+      chatWindow.innerHTML = `
+        <div class="infinity-stage">
+          <div class="infinity-badge" aria-hidden="true">
+            <svg width="96" height="44" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="infinityGrad" x1="8" y1="10" x2="112" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="50%" stop-color="#1d4ed8" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M34 12C20.745 12 10 20.954 10 28C10 35.046 20.745 44 34 44C47.255 44 55.2 31.8 60 28C64.8 24.2 72.745 12 86 12C99.255 12 110 20.954 110 28C110 35.046 99.255 44 86 44C72.745 44 64.8 31.8 60 28C55.2 24.2 47.255 12 34 12Z"
+                stroke="url(#infinityGrad)"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h2 class="infinity-title">Learn without limits</h2>
+          <p class="infinity-tagline">Every tough concept is one clear explanation away from clicking.</p>
+          <div class="starter-list">
+            <button type="button" class="starter-btn" data-topic="Algebra" data-prompt="Solve 2x + 5 = 17 step by step and explain why each step works.">
+              <div>
+                <div class="starter-btn-title">Solve 2x + 5 = 17 step by step</div>
+                <div class="starter-btn-topic">Algebra</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+            <button type="button" class="starter-btn" data-topic="Biology" data-prompt="Explain how photosynthesis works in simple steps.">
+              <div>
+                <div class="starter-btn-title">How does photosynthesis work?</div>
+                <div class="starter-btn-topic">Biology</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+            <button type="button" class="starter-btn" data-topic="Python" data-prompt="Teach me how Python for-loops work with one clear example.">
+              <div>
+                <div class="starter-btn-title">Explain Python for-loops with an example</div>
+                <div class="starter-btn-topic">Python</div>
+              </div>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      chatWindow.querySelectorAll(".starter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isLoading) return;
+          const starterTopic = btn.getAttribute("data-topic") || "";
+          const starterPrompt = btn.getAttribute("data-prompt") || "";
+          if (starterTopic) topicInput.value = starterTopic;
+          sendUserMessage(starterPrompt);
+        });
+      });
     }
 
     function escapeHtml(str) {
@@ -502,24 +939,30 @@
         .replace(/'/g, "&#39;");
     }
 
+    function cleanLatexInline(str) {
+      return str
+        .replace(/\$\$([^$]+)\$\$/g, "$1")
+        .replace(/\$([^$]+)\$/g, "$1")
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2")
+        .replace(/\\times/g, "×")
+        .replace(/\\div/g, "÷")
+        .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    }
+
     function formatMessageHtml(text) {
-      const escaped = escapeHtml(text);
+      const escaped = escapeHtml(cleanLatexInline(text));
       const codeBlocks = [];
 
-      // Protect fenced code blocks first
       let processed = escaped.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
         const index = codeBlocks.length;
         codeBlocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
         return `@@CODEBLOCK_${index}@@`;
       });
 
-      // Inline code
       processed = processed.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-      // Bold and italic
       processed = processed.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
       processed = processed.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
 
-      // Convert blocks/paragraphs & simple lists
       const lines = processed.split(/\r?\n/);
       let html = "";
       let inUl = false;
@@ -554,30 +997,51 @@
       }
       closeLists();
 
-      // Restore fenced code blocks
       html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)]);
       return html || `<p>${escaped}</p>`;
     }
 
+    function getMessagesContainer() {
+      let container = chatWindow.querySelector(".messages-container");
+      if (!container) {
+        chatWindow.innerHTML = "";
+        container = document.createElement("div");
+        container.className = "messages-container";
+        chatWindow.appendChild(container);
+      }
+      return container;
+    }
+
     function appendMessage(role, text, isTyping = false) {
+      const container = getMessagesContainer();
       const row = document.createElement("div");
-      row.className = `message-row ${role}`;
+      row.className = `message-row ${role === "user" ? "student" : "tutor"}`;
 
       const bubble = document.createElement("div");
       bubble.className = isTyping ? "bubble typing" : "bubble";
 
-      if (isTyping) {
-        bubble.textContent = text;
-      } else if (role === "student") {
+      if (isTyping || role === "user") {
         bubble.textContent = text;
       } else {
         bubble.innerHTML = formatMessageHtml(text);
       }
 
       row.appendChild(bubble);
-      chatWindow.appendChild(row);
+      container.appendChild(row);
       chatWindow.scrollTop = chatWindow.scrollHeight;
       return row;
+    }
+
+    function renderChatView() {
+      const session = getActiveSession();
+      if (!session || session.messages.length === 0) {
+        showInfinityStage();
+        return;
+      }
+      chatWindow.innerHTML = "";
+      session.messages.forEach((msg) => {
+        appendMessage(msg.role, msg.text);
+      });
     }
 
     function showError(message) {
@@ -594,6 +1058,7 @@
       isLoading = loading;
       sendBtn.disabled = loading;
       quizBtn.disabled = loading;
+      clearBtn.disabled = loading;
     }
 
     function autoResizeTextarea() {
@@ -601,120 +1066,26 @@
       messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + "px";
     }
 
-    function buildSystemInstruction(topic) {
-      if (!topic) return SYSTEM_INSTRUCTION;
-      return `${SYSTEM_INSTRUCTION}\n\nCurrent topic context from the student: "${topic}". Keep your answers and practice questions focused on this topic when relevant.`;
-    }
-
-    function promptForSessionKey() {
-      return new Promise((resolve) => {
-        pendingKeyResolve = resolve;
-        apiKeyInput.value = "";
-        keyModal.classList.add("open");
-        apiKeyInput.focus();
-      });
-    }
-
-    async function callGeminiDirect(contents, topic) {
-      if (!sessionApiKey) {
-        const entered = await promptForSessionKey();
-        if (!entered) {
-          throw new Error("NO_KEY");
-        }
-        sessionApiKey = entered;
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": sessionApiKey
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: buildSystemInstruction(topic) }]
-          },
-          contents
-        })
-      });
-
-      if (!response.ok) {
-        if (response.status === 400 || response.status === 401 || response.status === 403) {
-          sessionApiKey = "";
-          throw new Error("AUTH_ERROR");
-        }
-        if (response.status === 429) {
-          throw new Error("RATE_LIMIT");
-        }
-        throw new Error("API_ERROR");
-      }
-
-      const data = await response.json();
-      const parts = data?.candidates?.[0]?.content?.parts;
-      const reply = Array.isArray(parts)
-        ? parts.map((p) => p.text || "").join("").trim()
-        : "";
-
-      if (!reply) {
-        throw new Error("EMPTY_REPLY");
-      }
-      return reply;
-    }
-
     async function requestTutorReply(contents, topic) {
-      // Prefer the backend proxy when served over HTTP(S) and no direct key is set
-      if (window.location.protocol.startsWith("http") && !sessionApiKey) {
-        try {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ topic, contents })
-          });
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, contents })
+      });
 
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.reply) return data.reply;
-            throw new Error("EMPTY_REPLY");
-          }
-
-          // If proxy endpoint doesn't exist or server has no key configured, fall back to direct mode
-          if (res.status === 404 || res.status === 405) {
-            return await callGeminiDirect(contents, topic);
-          }
-
-          const errData = await res.json().catch(() => ({}));
-          if (errData?.code === "NO_SERVER_KEY") {
-            return await callGeminiDirect(contents, topic);
-          }
-          if (res.status === 429) throw new Error("RATE_LIMIT");
-          if (res.status === 401 || res.status === 403) throw new Error("AUTH_ERROR");
-          throw new Error("API_ERROR");
-        } catch (err) {
-          if (err instanceof TypeError) {
-            // Network/proxy unreachable; fall back cleanly
-            return await callGeminiDirect(contents, topic);
-          }
-          throw err;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 429) {
+          throw new Error("Too many requests right now. Please wait a few seconds and try again.");
         }
+        throw new Error(data.error || "Unable to connect to the AI Tutor right now. Please try again.");
       }
 
-      return await callGeminiDirect(contents, topic);
-    }
-
-    function getFriendlyErrorMessage(err) {
-      switch (err?.message) {
-        case "NO_KEY":
-          return "Please enter a valid Gemini API key to chat with the tutor.";
-        case "AUTH_ERROR":
-          return "Authentication failed. Please check your Gemini API key and try again.";
-        case "RATE_LIMIT":
-          return "Too many requests right now. Please wait a few seconds and try again.";
-        case "EMPTY_REPLY":
-          return "The tutor couldn't generate an answer for that. Try rephrasing your question.";
-        default:
-          return "Sorry, something went wrong connecting to the tutor. Please check your connection and try again.";
+      if (!data.reply) {
+        throw new Error("The tutor couldn't generate an answer for that. Try rephrasing your question.");
       }
+
+      return data.reply;
     }
 
     async function sendUserMessage(text) {
@@ -725,26 +1096,54 @@
       setLoading(true);
 
       const topic = topicInput.value.trim();
-      appendMessage("student", trimmed);
+      const active = getActiveSession();
+      const priorContents = active
+        ? active.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }))
+        : [];
 
-      const nextContents = [
-        ...conversationHistory,
-        { role: "user", parts: [{ text: trimmed }] }
-      ];
-
-      const typingRow = appendMessage("tutor", "Thinking...", true);
+      appendMessage("user", trimmed);
+      const typingRow = appendMessage("model", "Thinking...", true);
 
       try {
+        const nextContents = [
+          ...priorContents,
+          { role: "user", parts: [{ text: trimmed }] }
+        ];
+
         const reply = await requestTutorReply(nextContents, topic);
         typingRow.remove();
+        appendMessage("model", reply);
 
-        conversationHistory.push({ role: "user", parts: [{ text: trimmed }] });
-        conversationHistory.push({ role: "model", parts: [{ text: reply }] });
+        const now = Date.now();
+        if (active) {
+          active.messages.push({ role: "user", text: trimmed });
+          active.messages.push({ role: "model", text: reply });
+          if (topic) active.topic = topic;
+          active.updatedAt = now;
+          sessions = [active, ...sessions.filter((s) => s.id !== active.id)];
+        } else {
+          const newSession = {
+            id: "chat_" + now.toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+            title: deriveTitle(trimmed, topic),
+            topic,
+            messages: [
+              { role: "user", text: trimmed },
+              { role: "model", text: reply }
+            ],
+            updatedAt: now
+          };
+          sessions = [newSession, ...sessions];
+          activeSessionId = newSession.id;
+        }
 
-        appendMessage("tutor", reply);
+        saveSessions();
+        renderSidebar();
       } catch (err) {
         typingRow.remove();
-        showError(getFriendlyErrorMessage(err));
+        if (!getActiveSession()) {
+          showInfinityStage();
+        }
+        showError(err.message || "Sorry, something went wrong connecting to the tutor.");
       } finally {
         setLoading(false);
         messageInput.focus();
@@ -769,6 +1168,15 @@
 
     messageInput.addEventListener("input", autoResizeTextarea);
 
+    topicInput.addEventListener("input", () => {
+      const active = getActiveSession();
+      if (active) {
+        active.topic = topicInput.value.trim();
+        saveSessions();
+        renderSidebar();
+      }
+    });
+
     quizBtn.addEventListener("click", () => {
       const topic = topicInput.value.trim();
       const prompt = topic
@@ -779,35 +1187,32 @@
 
     clearBtn.addEventListener("click", () => {
       if (isLoading) return;
-      conversationHistory = [];
+      activeSessionId = null;
+      topicInput.value = "";
       hideError();
-      showWelcomeMessage();
+      renderSidebar();
+      renderChatView();
+      closeSidebarMobile();
       messageInput.focus();
     });
 
+    clearAllBtn.addEventListener("click", () => {
+      if (isLoading) return;
+      sessions = [];
+      activeSessionId = null;
+      topicInput.value = "";
+      saveSessions();
+      renderSidebar();
+      renderChatView();
+    });
+
+    openSidebarBtn.addEventListener("click", openSidebarMobile);
+    closeSidebarBtn.addEventListener("click", closeSidebarMobile);
+    sidebarBackdrop.addEventListener("click", closeSidebarMobile);
     errorClose.addEventListener("click", hideError);
 
-    keyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = apiKeyInput.value.trim();
-      apiKeyInput.value = "";
-      keyModal.classList.remove("open");
-      if (pendingKeyResolve) {
-        pendingKeyResolve(val);
-        pendingKeyResolve = null;
-      }
-    });
-
-    cancelKeyBtn.addEventListener("click", () => {
-      apiKeyInput.value = "";
-      keyModal.classList.remove("open");
-      if (pendingKeyResolve) {
-        pendingKeyResolve("");
-        pendingKeyResolve = null;
-      }
-    });
-
-    showWelcomeMessage();
+    renderSidebar();
+    renderChatView();
   </script>
 </body>
 </html>
