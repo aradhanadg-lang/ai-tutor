@@ -748,6 +748,56 @@
       cursor: not-allowed;
     }
 
+    /* Mode toggle (Explain / Guide me) */
+    .mode-toggle {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 8px;
+    }
+
+    .mode-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn:hover:not(:disabled) {
+      border-color: #93b4eb;
+      color: var(--primary);
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mode-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -976,6 +1026,12 @@
       </div>
 
       <div class="composer-wrap">
+        <div class="mode-toggle" role="group" aria-label="Tutor mode">
+          <span class="mode-label">Mode:</span>
+          <button type="button" class="mode-btn" data-mode="explain">Explain</button>
+          <button type="button" class="mode-btn" data-mode="guide">Guide me</button>
+          <span id="modeHint" class="mode-hint"></span>
+        </div>
         <form id="chatForm" class="input-bar">
           <textarea
             id="messageInput"
@@ -1100,6 +1156,11 @@
     let editingProjectId = null;
     let editingSessionId = null;
     let pendingConfirmAction = null;
+
+    const MODE_KEY = "ai_tutor_mode";
+    let tutorMode = localStorage.getItem(MODE_KEY) === "guide" ? "guide" : "explain";
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const modeHint = document.getElementById("modeHint");
 
     function makeProject(name, subject = "", sessions = []) {
       const now = Date.now();
@@ -1687,6 +1748,7 @@
       quizBtn.disabled = loading;
       clearBtn.disabled = loading;
       newProjectBtn.disabled = loading;
+      modeButtons.forEach((b) => (b.disabled = loading));
     }
 
     function autoResizeTextarea() {
@@ -1698,7 +1760,7 @@
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, project: projectName, contents })
+        body: JSON.stringify({ topic, project: projectName, mode: tutorMode, contents })
       });
 
       const data = await res.json().catch(() => ({}));
@@ -1930,6 +1992,31 @@
       else if (sidebar.classList.contains("open")) closeSidebarMobile();
     });
 
+    function updateModeUI() {
+      modeButtons.forEach((b) => {
+        const active = b.dataset.mode === tutorMode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      if (tutorMode === "guide") {
+        modeHint.textContent = "Questions and hints, not answers";
+        messageInput.placeholder = "Ask a question. I'll guide you to it...";
+      } else {
+        modeHint.textContent = "Clear answers with steps";
+        messageInput.placeholder = "Ask any question...";
+      }
+    }
+
+    function setMode(mode) {
+      if (isLoading) return;
+      tutorMode = mode;
+      localStorage.setItem(MODE_KEY, mode);
+      updateModeUI();
+    }
+
+    modeButtons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+    updateModeUI();
     renderSidebar();
     renderChatView();
   </script>
